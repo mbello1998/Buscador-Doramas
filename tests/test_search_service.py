@@ -132,6 +132,24 @@ class TestSearchService(unittest.TestCase):
         res = rank_and_filter(items, query="", genre="romance", media_type="dorama-curto", dub_only=True)
         self.assertEqual([r["url"] for r in res], ["https://a.com/1"])
 
+    def test_title_search_ranks_exact_dubbed_editions_before_partial_matches(self):
+        entries = [
+            {"title": "O Retorno de Coração Rebelde (Dublado)", "is_dubbed": True},
+            {"title": "Coração Rebelde"},
+            {"title": "(Dobrado)Coração Rebelde", "is_dubbed": True},
+            {"title": "Rebel Heart", "alternative_titles": ["Coração Rebelde PT-BR"], "is_dubbed": True},
+            {"title": "Outra História (Dublado)", "is_dubbed": True},
+        ]
+        slugs = ["retorno", "original", "dublado", "alias", "coracao-rebelde"]
+        for entry, slug in zip(entries, slugs):
+            entry["url"] = f"https://a.test/{slug}"
+
+        results = rank_and_filter(entries, query="coracao rebelde")
+        self.assertEqual(
+            [item["url"] for item in results[:3]],
+            [f"https://a.test/{slug}" for slug in ("dublado", "alias", "original")],
+        )
+
     def test_rank_and_filter_deduplicates_by_url_and_merges_dub_flag(self):
         items = [
             {

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: buscador-doramas
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: python server.py
+    healthCheckPath: /api/meta
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"

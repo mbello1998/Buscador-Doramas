@@ -62,6 +62,8 @@ _FOREIGN_DUB = re.compile(
 )
 _PT_AUDIO = re.compile(r"\b(?:pt\s*br|audio\s+pt)\b")
 _SUBTITLED = re.compile(r"\b(?:legendad[oa]s?|legendas?)\b")
+_DUB_LABEL = rf"(?:{_DUB_WORDS.pattern}(?:\s+pt(?:\s*br)?)?|{_PT_AUDIO.pattern})"
+_EDGE_DUB_LABEL = re.compile(rf"^{_DUB_LABEL}\s+|\s+{_DUB_LABEL}$")
 
 
 def normalize_text(text: str) -> str:
@@ -132,22 +134,30 @@ def _edit_distance_at_most_one(left: str, right: str) -> bool:
 _SEARCH_CONNECTORS = frozenset("a ao as com da das de do dos e em na nas no nos o os para por um uma".split())
 
 
-def _query_match_score(item: dict[str, Any], norm_query: str) -> tuple[bool, int]:
+def _query_match_score(item: dict[str, Any], norm_query: str) -> tuple[int, int]:
     """Score title matches strongly, support alternate titles and tolerate small typos."""
     if not norm_query:
-        return True, 1
+        return 0, 1
 
     title = normalize_text(item.get("title", ""))
     aliases = [normalize_text(value) for value in item.get("alternative_titles", []) if value]
     url_text = normalize_text(_title_slug(item.get("url", "")))
-    candidates = [(title, 100), *((alias, 92) for alias in aliases), (url_text, 45)]
+    title_candidates = [(title, 100), *((alias, 92) for alias in aliases)]
+    candidates = [*title_candidates, (url_text, 45)]
     words = norm_query.split()
     tokens = list(dict.fromkeys(word for word in words if word not in _SEARCH_CONNECTORS)) or words
     best = 0
+    exact_title = 0
 
-    for candidate, weight in candidates:
+    for index, (candidate, weight) in enumerate(candidates):
         if not candidate:
             continue
+        if index < len(title_candidates):
+            edition_title = _EDGE_DUB_LABEL.sub("", candidate) if item["is_dubbed"] else candidate
+            if norm_query in (candidate, edition_title):
+                exact_title = 1
+                best = max(best, weight + 30)
+                continue
         if candidate == norm_query:
             best = max(best, weight + 30)
             continue
@@ -177,7 +187,7 @@ def _query_match_score(item: dict[str, Any], norm_query: str) -> tuple[bool, int
             if hits >= required_hits:
                 best = max(best, weight - 25 + round(25 * hits / len(tokens)))
 
-    return best > 0, best
+    return exact_title, best
 
 
 def _matches_genre(item: dict[str, Any], genre: str) -> bool:
@@ -243,7 +253,7 @@ def rank_and_filter(
     media_type: str = "",
     dub_only: bool = False,
 ) -> list[dict[str, Any]]:
-    """Deduplicate by URL, apply filters, and sort dubbed items to the top."""
+    """Deduplicate by URL, apply filters, and rank exact titles and dubbed editions first."""
     merged: dict[str, dict[str, Any]] = {}
     for raw in items:
         url = (raw.get("url") or "").strip()
@@ -280,7 +290,7 @@ def rank_and_filter(
                     existing["alternative_titles"].append(title)
 
     norm_query = normalize_text(query)
-    scored: list[tuple[tuple[int, int, int, str], dict[str, Any]]] = []
+    scored: list[tuple[tuple[int, int, int, int, str], dict[str, Any]]] = []
     for position, item in enumerate(merged.values()):
         if _is_spanish_title(item["title"]):
             continue
@@ -290,13 +300,13 @@ def rank_and_filter(
             continue
         if not _matches_type(item, media_type):
             continue
-        matched, q_score = _query_match_score(item, norm_query)
-        if not matched:
+        exact_title, q_score = _query_match_score(item, norm_query)
+        if not q_score:
             continue
         dub_priority = 1 if item["is_dubbed"] else 0
         has_image = 1 if item["image"] else 0
         order = position if media_type in CURATED_TYPES else -has_image
-        sort_key = (-dub_priority, -q_score, order, normalize_text(item["title"]))
+        sort_key = (-exact_title, -dub_priority, -q_score, order, normalize_text(item["title"]))
         scored.append((sort_key, item))
 
     scored.sort(key=lambda pair: pair[0])

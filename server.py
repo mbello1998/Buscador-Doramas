@@ -1,4 +1,4 @@
-"""Local HTTP server for Buscador Unificado de Doramas."""
+"""HTTP server for Buscador Unificado de Doramas."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from scrapers import DRAMADUNYAM_COVER_PATH, SOURCE_LABELS, fetch_dramadunyam_co
 from search_service import GENRE_BY_ID, GENRE_OPTIONS, QUICK_GENRES, TYPE_BY_ID, TYPE_OPTIONS, build_narto_links
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-APP_VERSION = "2026.12.13.6"
+APP_VERSION = "2026.12.14.1"
 LOGGER = logging.getLogger(__name__)
 
 
@@ -170,17 +170,18 @@ def create_server(host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPSer
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8765"))
     try:
-        httpd = create_server(host="127.0.0.1", port=port)
+        httpd = create_server(host=host, port=port)
     except OSError as exc:
         if exc.errno == errno.EADDRINUSE or getattr(exc, "winerror", None) == 10048:
             LOGGER.error("A porta %s já está em uso. Feche a instância anterior antes de iniciar novamente.", port)
             raise SystemExit(1) from None
         raise
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"
-    LOGGER.info("Doramas PT %s disponível em %s", APP_VERSION, url)
-    if os.environ.get("NO_OPEN") != "1":
+    LOGGER.info("Doramas PT %s ouvindo em %s:%s", APP_VERSION, *httpd.server_address[:2])
+    if host == "127.0.0.1" and os.environ.get("NO_OPEN") != "1":
         webbrowser.open(url)
     try:
         httpd.serve_forever()

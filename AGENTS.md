@@ -6,6 +6,7 @@
 - Abrir com `iniciar.bat` ou rodar `py server.py` na raiz. Endereço padrão [http://127.0.0.1:8765/](http://127.0.0.1:8765/). A variável `PORT` altera a porta. `/api/meta` informa versão e porta.
 - Se a porta estiver ocupada, identificar a instância anterior antes de reiniciar. A porta 8766 foi temporária durante as correções.
 - Manter execução direta e zero dependências externas no Python.
+- Para teste hospedado no Render Free, usar `render.yaml` com `HOST=0.0.0.0`, `PORT` fornecida pela plataforma e verificação em `/api/meta`.
 
 ## Busca e experiência
 
@@ -15,6 +16,7 @@
 - Usar páginas públicas do Narto-Drama e respeitar verificações anti-bot e restrições de incorporação das fontes.
 - Agrupar os filtros em temas e oferecer os atalhos publicados em `/api/meta`. Usar categorias e tags públicas verificadas, preservar as combinações com site, tipo, título e dublagem e validar por palavras do título quando a classificação da fonte for mais ampla ou estiver ausente.
 - Priorizar títulos, aceitar aliases quando disponíveis e usar somente o slug relevante da URL. A tolerância é de até uma edição por palavra com quatro ou mais caracteres. Testar falsos positivos.
+- Na busca por título, ordenar correspondências exatas de títulos ou aliases antes das parciais. Ignorar marcas de dublagem nas pontas ao verificar a correspondência exata de uma versão dublada e colocá-la primeiro.
 - Respeitar os limites de paginação anunciados pelas fontes. Sugerir episódios a partir dos links publicados na página da série ou da numeração explícita no título do vídeo do Dailymotion, mantendo os filtros e priorizando o episódio solicitado.
 - Usar palavras inteiras nos filtros de gênero, salvo radicais deliberados. Diferenciar marca de dublagem, idioma do áudio e ausência de metadados. A busca filtra títulos identificáveis como espanhóis e preserva casos ambíguos.
 - Exibir Populares e Lançamentos com as listagens correspondentes do DramaDunyam. Sinalizar quando uma fonte não fornece o tipo selecionado.

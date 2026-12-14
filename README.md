@@ -27,7 +27,7 @@ O **Buscador Unificado de Doramas PT** centraliza a pesquisa de doramas em **4 c
 
 ### Principais Funcionalidades
 - **Busca inteligente (`search_service.py`)**: normaliza acentos e caixa (`normalize_text`), prioriza correspondências no título sobre URL, aceita títulos alternativos e tolera pequenos erros de digitação (1 edição por palavra com ≥ 4 letras).
-- **Prioridade para dublados (`is_dubbed_text`)**: versões marcadas como `Dublado`, `Dobrado`, `(Dublada)` ou `PT-BR` aparecem sempre no topo com selo `Dublado PT` e filtro opcional **Só dublados**.
+- **Prioridade para dublados**: ao pesquisar um título, a versão dublada da correspondência exata aparece primeiro. Marcas como `Dublado`, `Dobrado`, `(Dublada)` e `PT-BR` são reconhecidas na ordenação. O selo `Dublado PT` e o filtro **Só dublados** identificam essas versões.
 - **Busca paralela com cache (`scrapers.py`)**: consulta as fontes em paralelo via `ThreadPoolExecutor`, com cache em memória (`_CACHE_TTL_SECONDS = 600` — 10 minutos) e compartilhamento de leituras simultâneas.
 - **Filtros combináveis**: filtre por **Site** (Todos, DramaDunyam, DramaTab, Narto-Drama, Dailymotion), **Tema** (Renascimento, Segunda chance, CEO & Bilionário, Máfia, Sistema, etc.) e **Tipo** (Todos, Em alta / Populares, Lançamentos).
 - **Episódios relacionados**: exibe até 6 links diretos para episódios publicados pelas fontes (ex.: pesquisar `Amor rebelde episódio 3` prioriza o episódio solicitado).
@@ -88,6 +88,14 @@ buscador-doramas/
    ```
 2. Acesse `http://127.0.0.1:8765/` no navegador.
 3. Para verificar o status e a versão da instância, acesse `http://127.0.0.1:8765/api/meta`.
+
+## Hospedagem gratuita no Render
+
+1. No painel do Render, selecione **New → Blueprint** e conecte o repositório do projeto.
+2. Confira se o serviço `buscador-doramas` está no plano **Free** e aplique o [Blueprint](render.yaml).
+3. Quando o serviço estiver disponível, abra o endereço `onrender.com` exibido no painel e faça uma busca para verificar as quatro fontes.
+
+O Blueprint inicia o servidor com `python server.py`, escuta em `0.0.0.0` na porta fornecida pelo Render e verifica a disponibilidade em `/api/meta`. O plano Free pode levar cerca de um minuto para voltar depois de 15 minutos de inatividade. [Limites do plano Free](https://render.com/docs/free)
 
 ---
 

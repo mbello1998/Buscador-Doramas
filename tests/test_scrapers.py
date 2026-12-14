@@ -217,15 +217,17 @@ class TestScrapers(unittest.TestCase):
             {"id": "x234", "title": "Coração Rebelde", "vertical_thumbnail_360_url": "https://s1.dmcdn.net/v/poster/x360"},
             {"id": "x345", "title": "Coração Rebelde", "language": "es"},
             {"id": "../outside", "title": "Coração Rebelde"},
+            {"id": "x456", "title": "Antes de Coração Rebelde (Dublado)", "language": "pt"},
         ]})
         response = search_all_sources(query=" Coração Rebelde ")
-        self.assertEqual(response["total"], 3)
+        self.assertEqual(response["total"], 4)
         video = response["results"][0]
         self.assertEqual(video["url"], "https://www.dailymotion.com/video/x123")
         self.assertEqual(video["image"], "https://s1.dmcdn.net/v/video/x360")
+        self.assertEqual(response["results"][-1]["url"], "https://www.dailymotion.com/video/x456")
         self.assertEqual(parse_qs(urlsplit(fetch.call_args.args[0]).query)["search"], ["Coração Rebelde"])
         filtered = search_all_sources(query="Coração Rebelde", source="dailymotion", dub_only=True)
-        self.assertEqual(filtered["results"], [video])
+        self.assertEqual(filtered["results"], [video, response["results"][-1]])
 
     @patch("scrapers.fetch_dailymotion")
     def test_dailymotion_requires_a_title_and_reports_unsupported_types(self, fetch):

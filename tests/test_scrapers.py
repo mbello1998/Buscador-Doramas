@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -403,6 +404,21 @@ class TestScrapers(unittest.TestCase):
         self.assertEqual({key: state["status"] for key, state in response["sources"].items()}, {
             "dramadunyam": "error", "dramatab": "error", "narto": "error", "dailymotion": "query_required",
         })
+        self.assertEqual(response["sources"]["dramadunyam"]["error_code"], "timeout")
+
+    @patch("scrapers.urllib.request.urlopen")
+    def test_catalog_reports_upstream_challenge_without_exposing_response_text(self, urlopen):
+        urlopen.side_effect = HTTPError(
+            "https://dramadunyam.com/pt/explorar/popular", 403, "Private upstream message",
+            {"cf-mitigated": "challenge"}, None,
+        )
+        with self.assertLogs("scrapers", level="WARNING") as logs:
+            response = search_all_sources(source="dramadunyam", media_type="popular", max_pages=1)
+        status = response["sources"]["dramadunyam"]
+        self.assertEqual(status["status"], "error")
+        self.assertEqual(status["error_code"], "verification_required")
+        self.assertEqual(status["upstream_status"], 403)
+        self.assertNotIn("Private upstream message", json.dumps(response) + "\n".join(logs.output))
 
     @patch("scrapers.fetch_html")
     def test_successful_pages_survive_partial_catalog_failure(self, fetch):

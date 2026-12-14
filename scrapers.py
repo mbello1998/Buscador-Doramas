@@ -8,6 +8,7 @@ import logging
 import re
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
@@ -84,6 +85,10 @@ _DRAMADUNYAM_ORIGIN = "https://dramadunyam.com"
 _DRAMADUNYAM_SERIES_PATH = "/pt/serie/"
 DRAMADUNYAM_COVER_PATH = "/api/cover/dramadunyam/"
 _SERIES_SLUG_RE = re.compile(r"[\w-]{1,240}")
+
+
+class CatalogVerificationRequired(ValueError):
+    """The source returned a verification page instead of public catalog data."""
 
 
 class CatalogResults(list[dict[str, Any]]):
@@ -205,7 +210,7 @@ def _fetch_text(url: str, timeout: int, accept: str) -> str:
             raise ValueError("A página do catálogo excedeu o limite de leitura.")
         body = raw.decode("utf-8", "ignore")
         if accept.startswith("text/html") and _PAGE_CHALLENGE_RE.search(body[:24_000]):
-            raise ValueError("A fonte exibiu uma página de verificação.")
+            raise CatalogVerificationRequired("A fonte exibiu uma página de verificação.")
 
         stored_at = time.monotonic()
         with _CACHE_LOCK:
@@ -843,9 +848,24 @@ def search_all_sources(
                 collected.extend(items)
             except Exception as exc:
                 cause = exc.__cause__ or exc
-                LOGGER.warning("%s: consulta indisponível (%s).", SOURCE_LABELS[key], type(cause).__name__)
-                sources_status[key]["status"] = "error"
-                sources_status[key]["error"] = "A fonte está indisponível para esta busca."
+                source_status = sources_status[key]
+                code = "request_failed"
+                if isinstance(cause, urllib.error.HTTPError):
+                    source_status["upstream_status"] = cause.code
+                    code = "upstream_http_error"
+                    if cause.headers and cause.headers.get("cf-mitigated") == "challenge":
+                        code = "verification_required"
+                elif isinstance(cause, CatalogVerificationRequired):
+                    code = "verification_required"
+                elif isinstance(getattr(cause, "reason", cause), TimeoutError):
+                    code = "timeout"
+                LOGGER.warning(
+                    "%s: consulta indisponível (%s, status HTTP: %s).",
+                    SOURCE_LABELS[key], code, source_status.get("upstream_status", "—"),
+                )
+                source_status.update(
+                    status="error", error="A fonte está indisponível para esta busca.", error_code=code,
+                )
 
     ranked = rank_and_filter(
         collected,

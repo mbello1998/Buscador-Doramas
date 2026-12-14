@@ -5,6 +5,7 @@ from __future__ import annotations
 import html as html_lib
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -13,7 +14,9 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
+from datetime import date
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import Any
 
 from search_service import (
@@ -83,6 +86,7 @@ _DT_RATING_RE = re.compile(
 _DT_TITLE_RE = re.compile(r"<h([23])\b[^>]*>(.*?)</h\1>", re.IGNORECASE | re.DOTALL)
 _DRAMADUNYAM_ORIGIN = "https://dramadunyam.com"
 _DRAMADUNYAM_SERIES_PATH = "/pt/serie/"
+DRAMADUNYAM_SNAPSHOT = Path(__file__).resolve().parent / "data" / "dramadunyam.json"
 DRAMADUNYAM_COVER_PATH = "/api/cover/dramadunyam/"
 _SERIES_SLUG_RE = re.compile(r"[\w-]{1,240}")
 
@@ -770,6 +774,46 @@ def fetch_dramadunyam(
     return results
 
 
+def read_dramadunyam_snapshot(
+    media_type: str, path: Path | None = None,
+) -> tuple[str, list[dict[str, Any]]] | None:
+    """Read the local copy for the selected list and accept only original series links."""
+    mode = media_type if media_type in CURATED_TYPES else "general"
+    prefix = _DRAMADUNYAM_ORIGIN + _DRAMADUNYAM_SERIES_PATH
+    try:
+        payload = json.loads((path or DRAMADUNYAM_SNAPSHOT).read_text(encoding="utf-8"))
+        updated_at = date.fromisoformat(payload["updated_at"]).isoformat()
+        entries = payload["catalogs"][mode]
+        if not isinstance(entries, list) or not entries:
+            raise ValueError("Lista salva vazia ou inválida.")
+        items = []
+        for entry in entries:
+            title, url = entry["title"], entry["url"]
+            if not isinstance(title, str) or not title.strip() or not isinstance(url, str):
+                raise ValueError("Título ou endereço inválido na cópia.")
+            if not url.startswith(prefix) or not _SERIES_SLUG_RE.fullmatch(urllib.parse.unquote(url[len(prefix):])):
+                raise ValueError("O endereço salvo não é de uma série do DramaDunyam.")
+            genres = entry.get("genres", [])
+            if not isinstance(genres, list) or not all(isinstance(genre, str) for genre in genres):
+                raise ValueError("Gêneros inválidos na cópia.")
+            items.append({
+                "title": title,
+                "url": url,
+                "source": "dramadunyam",
+                "is_dubbed": entry.get("is_dubbed") is True,
+                "episodes": str(entry.get("episodes") or ""),
+                "genres": genres,
+                "media_type": "dorama-curto",
+                "catalog_modes": [mode] if mode in CURATED_TYPES else [],
+            })
+        return updated_at, items
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        LOGGER.warning("Cópia do DramaDunyam indisponível (%s).", type(exc).__name__)
+        return None
+
+
 def fetch_dramatab(
     query: str = "",
     genre: str = "",
@@ -822,12 +866,17 @@ def search_all_sources(
         for key in selected
     }
     collected: list[dict[str, Any]] = []
+    using_dramadunyam_copy = False
     active = []
     for key in selected:
         if media_type and media_type not in SOURCE_TYPES[key]:
             sources_status[key]["status"] = "unsupported"
         elif key == "dailymotion" and not (query or genre):
             sources_status[key]["status"] = "query_required"
+        elif key == "dramadunyam" and os.environ.get("DRAMADUNYAM_SNAPSHOT_ONLY") == "1":
+            sources_status[key].update(
+                status="error", error="O catálogo ao vivo está indisponível neste servidor.",
+            )
         else:
             active.append(key)
 
@@ -867,6 +916,15 @@ def search_all_sources(
                     status="error", error="A fonte está indisponível para esta busca.", error_code=code,
                 )
 
+    dunyam_status = sources_status.get("dramadunyam")
+    if dunyam_status and dunyam_status["status"] == "error":
+        snapshot = read_dramadunyam_snapshot(media_type)
+        if snapshot is not None:
+            snapshot_date, items = snapshot
+            collected.extend(items)
+            dunyam_status.update(status="partial", count=len(items), snapshot_date=snapshot_date)
+            using_dramadunyam_copy = True
+
     ranked = rank_and_filter(
         collected,
         query=query,
@@ -875,15 +933,18 @@ def search_all_sources(
         dub_only=dub_only,
     )
     for item in ranked:
-        if item["source"] == "dramadunyam" and not item["image"]:
+        if item["source"] == "dramadunyam" and not item["image"] and not using_dramadunyam_copy:
             prefix = _DRAMADUNYAM_ORIGIN + _DRAMADUNYAM_SERIES_PATH
             slug = urllib.parse.unquote(item["url"].removeprefix(prefix))
             if _SERIES_SLUG_RE.fullmatch(slug):
                 item["image"] = DRAMADUNYAM_COVER_PATH + urllib.parse.quote(slug)
 
+    episode_items = (
+        [item for item in ranked if item["source"] != "dramadunyam"] if using_dramadunyam_copy else ranked
+    )
     return {
         "results": ranked,
-        "suggested_episodes": _suggest_episodes(ranked, requested_episode) if query else [],
+        "suggested_episodes": _suggest_episodes(episode_items, requested_episode) if query else [],
         "total": len(ranked),
         "dubbed_count": sum(1 for r in ranked if r["is_dubbed"]),
         "sources": sources_status,

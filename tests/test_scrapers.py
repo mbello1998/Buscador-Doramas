@@ -1,9 +1,11 @@
 import json
+import os
 import unittest
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
@@ -23,6 +25,7 @@ from scrapers import (
     parse_narto_html,
     search_all_sources,
 )
+from exportar_dramadunyam import export_snapshot
 
 
 DRAMADUNYAM_FIXTURE = """
@@ -76,6 +79,62 @@ NARTO_FIXTURE = """
 
 
 class TestScrapers(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(TemporaryDirectory())
+        self.snapshot_path = Path(directory) / "dramadunyam.json"
+        self.enterContext(patch("scrapers.DRAMADUNYAM_SNAPSHOT", self.snapshot_path))
+        self.enterContext(patch.dict(os.environ, {"DRAMADUNYAM_SNAPSHOT_ONLY": "0"}))
+
+    def test_dramadunyam_uses_saved_catalog_without_loading_live_details(self):
+        url = "https://dramadunyam.com/pt/serie/amor-rebelde"
+        item = {"title": "Amor Rebelde", "url": url, "is_dubbed": True, "genres": ["romance"]}
+        self.snapshot_path.write_text(json.dumps({
+            "updated_at": "2026-12-14", "catalogs": {"popular": [item]},
+        }), encoding="utf-8")
+        with (
+            patch("scrapers.fetch_dramadunyam", side_effect=TimeoutError),
+            patch("scrapers.fetch_html") as fetch_html,
+            self.assertLogs("scrapers", level="WARNING"),
+        ):
+            response = search_all_sources(
+                query="amor rebelde", genre="romance", media_type="popular",
+                source="dramadunyam", dub_only=True,
+            )
+        self.assertEqual(response["sources"]["dramadunyam"]["snapshot_date"], "2026-12-14")
+        self.assertEqual(response["sources"]["dramadunyam"]["status"], "partial")
+        self.assertEqual([(r["url"], r["image"]) for r in response["results"]], [(url, "")])
+        self.assertEqual(response["suggested_episodes"], [])
+        fetch_html.assert_not_called()
+
+    def test_snapshot_only_uses_the_file_and_rejects_external_links(self):
+        item = {"title": "Amor Rebelde", "url": "https://other.test/pt/serie/amor-rebelde"}
+        self.snapshot_path.write_text(json.dumps({
+            "updated_at": "2026-12-14", "catalogs": {"general": [item]},
+        }), encoding="utf-8")
+        with (
+            patch.dict(os.environ, {"DRAMADUNYAM_SNAPSHOT_ONLY": "1"}),
+            patch("scrapers.fetch_dramadunyam") as fetch,
+            self.assertLogs("scrapers", level="WARNING"),
+        ):
+            invalid = search_all_sources(source="dramadunyam")
+            self.assertEqual(invalid["sources"]["dramadunyam"]["status"], "error")
+            self.assertEqual(invalid["results"], [])
+            item["url"] = "https://dramadunyam.com/pt/serie/amor-rebelde"
+            self.snapshot_path.write_text(json.dumps({
+                "updated_at": "2026-12-14", "catalogs": {"general": [item]},
+            }), encoding="utf-8")
+            valid = search_all_sources(source="dramadunyam")
+            self.assertEqual(valid["total"], 1)
+            self.assertEqual(valid["sources"]["dramadunyam"]["snapshot_date"], "2026-12-14")
+        fetch.assert_not_called()
+
+    @patch("exportar_dramadunyam.fetch_dramadunyam", side_effect=TimeoutError)
+    def test_snapshot_export_preserves_previous_copy_if_source_fails(self, _fetch):
+        self.snapshot_path.write_text("cópia anterior", encoding="utf-8")
+        with self.assertRaises(TimeoutError):
+            export_snapshot(self.snapshot_path, 1)
+        self.assertEqual(self.snapshot_path.read_text(encoding="utf-8"), "cópia anterior")
+
     def test_parse_dramadunyam_html_extracts_dubbed_and_episodes(self):
         items = parse_dramadunyam_html(DRAMADUNYAM_FIXTURE, default_genre="romance", default_type="dorama-curto")
         self.assertEqual(len(items), 2)

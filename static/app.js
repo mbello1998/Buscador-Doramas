@@ -111,6 +111,11 @@ function renderResults(data) {
   if (failures.length) warnings.push(`Sem resposta de ${failures.join(", ")}.`);
   for (const [id, source] of statuses) {
     if (source.status !== "partial" || !sourceNames[id]) continue;
+    if (source.snapshot_date) {
+      const date = source.snapshot_date.split("-").reverse().join("/");
+      warnings.push(`Cópia do catálogo de ${sourceNames[id]} atualizada em ${date}.`);
+      continue;
+    }
     const pages = source.failed_pages;
     const detail = pages === 1 ? "1 página falhou." : `${pages} páginas falharam.`;
     warnings.push(`${sourceNames[id]} carregou parcialmente. ${pages ? detail + " " : ""}Os títulos disponíveis aparecem abaixo.`);

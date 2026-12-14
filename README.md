@@ -97,6 +97,12 @@ buscador-doramas/
 
 O Blueprint inicia o servidor com `python server.py`, escuta em `0.0.0.0` na porta fornecida pelo Render e verifica a disponibilidade em `/api/meta`. O plano Free pode levar cerca de um minuto para voltar depois de 15 minutos de inatividade. [Limites do plano Free](https://render.com/docs/free)
 
+### Atualizar a cópia do DramaDunyam
+
+O Render usa o arquivo `data/dramadunyam.json` para as buscas do DramaDunyam. O Doramou mostra a data da cópia no catálogo. A versão local tenta a consulta ao vivo primeiro e usa a cópia se a fonte falhar.
+
+Para atualizar, execute `py exportar_dramadunyam.py` em um ambiente autorizado a consultar a fonte. Uma falha de leitura ou verificação preserva o arquivo anterior. Envie o JSON atualizado à branch conectada ao Render para publicar a nova cópia.
+
 ---
 
 ## 🧪 Testes
@@ -104,4 +110,4 @@ O Blueprint inicia o servidor com `python server.py`, escuta em `0.0.0.0` na por
 ```powershell
 py -m unittest discover -s tests -v
 ```
-*(64 testes unitários cobrem `search_service.py`, `scrapers.py` e `server.py`.)*
+*(68 testes unitários cobrem a busca, os coletores, a cópia do DramaDunyam e o servidor.)*

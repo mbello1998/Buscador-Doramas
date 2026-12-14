@@ -7,6 +7,7 @@
 - Se a porta estiver ocupada, identificar a instância anterior antes de reiniciar. A porta 8766 foi temporária durante as correções.
 - Manter execução direta e zero dependências externas no Python.
 - Para teste hospedado no Render Free, usar `render.yaml` com `HOST=0.0.0.0`, `PORT` fornecida pela plataforma e verificação em `/api/meta`.
+- No Render, `DRAMADUNYAM_SNAPSHOT_ONLY=1` usa a cópia autorizada em `data/dramadunyam.json`. Atualizar com `py exportar_dramadunyam.py` em um ambiente autorizado. Preservar a cópia anterior se a exportação falhar.
 
 ## Busca e experiência
 
@@ -21,6 +22,7 @@
 - Usar palavras inteiras nos filtros de gênero, salvo radicais deliberados. Diferenciar marca de dublagem, idioma do áudio e ausência de metadados. A busca filtra títulos identificáveis como espanhóis e preserva casos ambíguos.
 - Exibir Populares e Lançamentos com as listagens correspondentes do DramaDunyam. Sinalizar quando uma fonte não fornece o tipo selecionado.
 - Diferenciar lista vazia, falha total e resultado parcial. Tratar desconexões durante o envio como cancelamentos. Reservar HTTP 500 para falhas inesperadas na API local.
+- Mostrar a data da cópia quando a busca usar metadados salvos do DramaDunyam. Os cartões dessa cópia abrem a série na fonte e usam o monograma quando não há capa.
 
 ## Interface e capas
 

@@ -1,4 +1,4 @@
-# CLAUDE.md — Buscador Unificado de Doramas PT
+# CLAUDE.md — Doramou
 
 ## Estado Atual (2026-12-12)
 Projeto criado em `C:\Users\Mbello\Desktop\buscador-doramas` usando apenas Python 3 padrão (sem dependências externas) + HTML/CSS/JS.
@@ -12,6 +12,7 @@ Projeto criado em `C:\Users\Mbello\Desktop\buscador-doramas` usando apenas Pytho
 - `server.py` e `iniciar.bat`: servidor HTTP multi-thread (`127.0.0.1:8765`), endpoints `/api/meta`, `/api/search` e `/api/cover/dramadunyam/<slug>`. As capas originais do DramaDunyam são resolvidas sob demanda via metadados da página do título e reaproveitam o cache HTML.
 - `render.yaml` configura o Web Service no Render Free. O serviço escuta em `0.0.0.0` na porta fornecida pelo Render e usa `/api/meta` para verificar a disponibilidade.
 - `static/app.js`: cancela buscas anteriores, troca os resultados ao selecionar outro catálogo e oferece ações para limpar filtros ou tentar novamente nos estados vazio e de erro.
+- O cabeçalho do Doramou usa `static/doramou-mark.png` com o nome em Bricolage Grotesque. O favicon usa o mesmo monograma em `static/favicon.png`.
 - `static/tokens.css`, `static/styles.css`, `static/index.html`, `static/app.js`: interface desenvolvida e auditada para desktop, com fundo escuro, iluminação de damasco e índigo, botão lima e tipografia local Bricolage Grotesque e DM Sans. Os títulos dos cartões e sugestões ocupam duas linhas, com o título original disponível na dica de texto. Pôsteres e espaços reservados usam proporção 2:3. O envio da busca foca o catálogo e a entrada escalonada dos resultados usa `IntersectionObserver`. Atalhos acompanham o filtro de tipo, e avisos parciais exibem a contagem de páginas afetadas quando disponível. As animações respeitam movimento reduzido. As respostas JSON e os arquivos de texto usam gzip quando aceito. Os arquivos estáticos usam cache HTTP com ETag. Conexões encerradas pelo navegador não geram nova resposta nem traceback de envio.
 - O seletor de Site limita a consulta no backend. A lista descarta títulos claramente espanhóis. Cada cartão abre a página do título no site de origem.
 - Os temas e atalhos ficam em `search_service.py` e são publicados por `/api/meta`. DramaDünyam, DramaTab e Narto-Drama usam suas categorias ou tags públicas quando há correspondência. O Dailymotion usa o título do vídeo.

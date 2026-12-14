@@ -1,4 +1,4 @@
-# Buscador Unificado de Doramas PT
+# Doramou
 
 Aplicativo web local em **Python 3 padrão** (zero dependências externas) + **HTML/CSS/JS** para pesquisar doramas simultaneamente em múltiplas fontes em português, com prioridade para versões dubladas, filtros por tema/tipo/site, resolução sob demanda de capas e sugestões de episódios relacionados.
 
@@ -7,7 +7,7 @@ Aplicativo web local em **Python 3 padrão** (zero dependências externas) + **H
 ## 📸 Exemplos da Interface
 
 ### Tela Inicial e Filtros
-![Tela inicial do Buscador Unificado de Doramas PT](docs/screenshots/tela-inicial.png)
+![Tela inicial do buscador](docs/screenshots/tela-inicial.png)
 *Interface escura com iluminação em damasco e índigo, tipografia local (Bricolage Grotesque e DM Sans), barra de busca com atalhos (**Em alta**, **Lançamentos**), prévia de pôsteres e seletor de fontes/temas.*
 
 ### Resultados da Busca e Episódios Relacionados
@@ -18,7 +18,7 @@ Aplicativo web local em **Python 3 padrão** (zero dependências externas) + **H
 
 ## 🎯 O que o sistema faz
 
-O **Buscador Unificado de Doramas PT** centraliza a pesquisa de doramas em **4 catálogos** ao mesmo tempo:
+O **Doramou** centraliza a pesquisa de doramas em **4 catálogos** ao mesmo tempo:
 
 1. **DramaDunyam PT** (`https://dramadunyam.com/pt`) — leitura de páginas SSR `/pt/*` (contornando bloqueios de API fora de sessão) com resolução sob demanda das capas originais via `/api/cover/dramadunyam/<slug>`.
 2. **DramaTab PT** (`https://dramatab.com/pt`) — leitura de catálogo e categorias públicas com extração de pôsteres e filtragem de controles de paginação.
@@ -92,8 +92,8 @@ buscador-doramas/
 ## Hospedagem gratuita no Render
 
 1. No painel do Render, selecione **New → Blueprint** e conecte o repositório do projeto.
-2. Confira se o serviço `dorama` está no plano **Free** e aplique o [Blueprint](render.yaml).
-3. Confirme no painel se o Render atribuiu `dorama.onrender.com` e faça uma busca para verificar as quatro fontes.
+2. Confira se o serviço `doramou` está no plano **Free** e aplique o [Blueprint](render.yaml).
+3. Confirme no painel se o Render atribuiu `doramou.onrender.com` e faça uma busca para verificar as quatro fontes.
 
 O Blueprint inicia o servidor com `python server.py`, escuta em `0.0.0.0` na porta fornecida pelo Render e verifica a disponibilidade em `/api/meta`. O plano Free pode levar cerca de um minuto para voltar depois de 15 minutos de inatividade. [Limites do plano Free](https://render.com/docs/free)
 
@@ -104,4 +104,4 @@ O Blueprint inicia o servidor com `python server.py`, escuta em `0.0.0.0` na por
 ```powershell
 py -m unittest discover -s tests -v
 ```
-*(63 testes unitários cobrindo `search_service.py`, `scrapers.py` e `server.py`.)*
+*(64 testes unitários cobrem `search_service.py`, `scrapers.py` e `server.py`.)*

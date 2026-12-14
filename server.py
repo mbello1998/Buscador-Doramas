@@ -1,4 +1,4 @@
-"""HTTP server for Buscador Unificado de Doramas."""
+"""HTTP server for Doramou."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from scrapers import DRAMADUNYAM_COVER_PATH, SOURCE_LABELS, fetch_dramadunyam_co
 from search_service import GENRE_BY_ID, GENRE_OPTIONS, QUICK_GENRES, TYPE_BY_ID, TYPE_OPTIONS, build_narto_links
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-APP_VERSION = "2026.12.14.1"
+APP_VERSION = "2026.12.14.2"
 LOGGER = logging.getLogger(__name__)
 
 
@@ -180,7 +180,7 @@ def main() -> None:
             raise SystemExit(1) from None
         raise
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"
-    LOGGER.info("Doramas PT %s ouvindo em %s:%s", APP_VERSION, *httpd.server_address[:2])
+    LOGGER.info("Doramou %s ouvindo em %s:%s", APP_VERSION, *httpd.server_address[:2])
     if host == "127.0.0.1" and os.environ.get("NO_OPEN") != "1":
         webbrowser.open(url)
     try:

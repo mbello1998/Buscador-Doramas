@@ -1,4 +1,4 @@
-# AGENTS.md — Doramas PT
+# AGENTS.md — Doramou
 
 ## Inicialização
 
@@ -23,6 +23,8 @@
 - Diferenciar lista vazia, falha total e resultado parcial. Tratar desconexões durante o envio como cancelamentos. Reservar HTTP 500 para falhas inesperadas na API local.
 
 ## Interface e capas
+
+- Usar o símbolo D com triângulo de reprodução e o nome Doramou no cabeçalho. O favicon usa o mesmo símbolo.
 
 - Limitar o trabalho de interface à versão desktop. Manter a identidade índigo e lima em `static/tokens.css`, as capas verticais 2:3 e a navegação por teclado. Os atalhos de gênero devem ficar inteiros mesmo ao receber foco em 1024 px.
 - Manter fundo escuro, luz de damasco e índigo baseada nos pôsteres originais e ação principal em lima. Usar Bricolage Grotesque nos títulos e DM Sans nos controles e textos, com arquivos locais. Títulos de cartões e sugestões ocupam duas linhas e preservam o nome completo no elemento e na dica de texto.

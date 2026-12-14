@@ -54,23 +54,11 @@ a { color: inherit; }
   letter-spacing: -.055em;
 }
 
-.brand-accent { color: var(--coral); }
-
 .brand-mark {
-  display: grid;
+  display: block;
   flex: none;
-  place-items: center;
   inline-size: var(--s6);
-  block-size: var(--s5);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(140deg, var(--accent), var(--blue-light));
-  color: var(--accent-ink);
-}
-
-.brand-mark span {
-  margin-inline-start: var(--s1);
-  border-block: 5px solid transparent;
-  border-inline-start: var(--s2) solid currentColor;
+  block-size: auto;
 }
 
 .catalog-link {

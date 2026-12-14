@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doramas PT — Busca de doramas</title>
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/tokens.css" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="Doramas PT, início">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Doramas<span class="brand-accent">.pt</span></span>
+      </a>
+      <a class="catalog-link" href="#catalogo">Ir ao catálogo <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <form id="search-form" role="search" aria-label="Buscar doramas">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <h1 id="hero-title">Seu próximo <span>dorama.</span></h1>
+          <p>Busque em quatro sites de uma vez. Os títulos dublados aparecem primeiro.</p>
+
+          <label class="sr-only" for="q-input">Título ou palavra-chave</label>
+          <div class="search-row">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="q-input" name="q" type="search" placeholder="Ex.: Amor rebelde" autocomplete="off" />
+            <button type="submit" id="search-btn" class="btn-primary">
+              <span id="search-label">Buscar</span>
+            </button>
+          </div>
+          <div id="type-shortcuts" class="type-shortcuts" role="group" aria-label="Atalhos de catálogo" hidden>
+            <button type="button" class="quick-filter" data-type="popular" aria-controls="results-grid" aria-pressed="false">
+              <span aria-hidden="true">↗</span> Em alta
+            </button>
+            <button type="button" class="quick-filter" data-type="novo" aria-controls="results-grid" aria-pressed="false">
+              <span aria-hidden="true">✦</span> Lançamentos
+            </button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img class="hero-poster" src="/posters/dublado-rainha-da-mafia-em-nome-da-mae.webp" alt="" width="300" height="450" decoding="async" />
+          <img class="hero-poster hero-poster-featured" src="/posters/narto-amor-rebelde.jpg" alt="" width="300" height="450" decoding="async" />
+          <img class="hero-poster" src="/posters/dublado-trigemeos-fazendo-a-mamae-se-casar.webp" alt="" width="300" height="450" decoding="async" />
+        </div>
+      </section>
+
+      <div class="filter-panel">
+        <div class="browse-controls">
+          <fieldset id="source-options" class="source-options">
+            <legend>Site</legend>
+            <div class="source-list">
+              <label class="source-option"><input type="radio" name="source" value="" checked /><span>Todos os sites</span></label>
+              <label class="source-option"><input type="radio" name="source" value="dramadunyam" /><span>DramaDunyam</span></label>
+              <label class="source-option"><input type="radio" name="source" value="dramatab" /><span>DramaTab</span></label>
+              <label class="source-option"><input type="radio" name="source" value="narto" /><span>Narto-Drama</span></label>
+              <label class="source-option"><input type="radio" name="source" value="dailymotion" /><span>Dailymotion</span></label>
+            </div>
+          </fieldset>
+
+          <div class="extra-filters">
+            <div class="filter-group">
+              <label for="genre-select">Tema</label>
+              <select id="genre-select" name="genre"><option value="">Todos os temas</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="type-select">Tipo</label>
+              <select id="type-select" name="type"><option value="">Todos os tipos</option></select>
+            </div>
+            <label class="toggle-dub">
+              <input type="checkbox" id="dub-only" name="dub_only" />
+              <span>Só dublados</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="filter-status" class="filter-status" hidden>
+          <p role="status">Tema e tipo estão indisponíveis. A busca por título continua funcionando.</p>
+          <button id="reload-filters" class="btn-outline" type="button">Recarregar filtros</button>
+        </div>
+        <nav id="genre-pills" class="genre-pills" aria-label="Atalhos de tema"></nav>
+      </div>
+    </form>
+
+    <section id="catalogo" class="catalog" aria-labelledby="results-title">
+      <div class="results-header">
+        <h2 id="results-title" tabindex="-1">Catálogo</h2>
+        <p id="results-summary" class="results-summary" role="status">Carregando catálogo…</p>
+      </div>
+      <p id="source-warning" class="source-warning" role="status" hidden></p>
+      <section id="episode-suggestions" class="episode-suggestions" aria-labelledby="episode-title" hidden>
+        <h3 id="episode-title">Episódios relacionados</h3>
+        <ul id="episode-list" class="episode-list" role="list"></ul>
+      </section>
+      <div id="results-grid" class="results-grid" aria-busy="true">
+        <div class="loading-card" aria-hidden="true"><span></span></div>
+        <div class="loading-card" aria-hidden="true"><span></span></div>
+        <div class="loading-card" aria-hidden="true"><span></span></div>
+        <div class="loading-card" aria-hidden="true"><span></span></div>
+        <div class="loading-card" aria-hidden="true"><span></span></div>
+        <div class="loading-card" aria-hidden="true"><span></span></div>
+      </div>
+      <div id="results-more" class="results-more" hidden>
+        <p id="results-progress" role="status"></p>
+        <button id="show-more" class="btn-outline" type="button" aria-controls="results-grid">Mostrar mais títulos</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+# Buscador Unificado de Doramas PT
+
+Aplicativo web local em **Python 3 padrão** (zero dependências externas) + **HTML/CSS/JS** para pesquisar doramas simultaneamente em múltiplas fontes em português, com prioridade para versões dubladas, filtros por tema/tipo/site, resolução sob demanda de capas e sugestões de episódios relacionados.
+
+---
+
+## 📸 Exemplos da Interface
+
+### Tela Inicial e Filtros
+![Tela inicial do Buscador Unificado de Doramas PT](docs/screenshots/tela-inicial.png)
+*Interface escura com iluminação em damasco e índigo, tipografia local (Bricolage Grotesque e DM Sans), barra de busca com atalhos (**Em alta**, **Lançamentos**), prévia de pôsteres e seletor de fontes/temas.*
+
+### Resultados da Busca e Episódios Relacionados
+![Resultados da busca por "amor"](docs/screenshots/resultados-busca.png)
+*Exemplo de busca por `"amor"`: resumo de resultados, grade de **Episódios relacionados** e cartões de catálogo com selo `Dublado PT` e identificação da fonte.*
+
+---
+
+## 🎯 O que o sistema faz
+
+O **Buscador Unificado de Doramas PT** centraliza a pesquisa de doramas em **4 catálogos** ao mesmo tempo:
+
+1. **DramaDunyam PT** (`https://dramadunyam.com/pt`) — leitura de páginas SSR `/pt/*` (contornando bloqueios de API fora de sessão) com resolução sob demanda das capas originais via `/api/cover/dramadunyam/<slug>`.
+2. **DramaTab PT** (`https://dramatab.com/pt`) — leitura de catálogo e categorias públicas com extração de pôsteres e filtragem de controles de paginação.
+3. **Narto-Drama** (`https://edge.narto-drama.com`) — consulta paralela via formulário público `/search` e JSON-LD, com suporte a segunda página anunciada.
+4. **Dailymotion** — consulta à API pública de vídeos por título ou tema, com complemento automático com `"dublado"` em buscas curtas quando faltam resultados dublados.
+
+### Principais Funcionalidades
+- **Busca inteligente (`search_service.py`)**: normaliza acentos e caixa (`normalize_text`), prioriza correspondências no título sobre URL, aceita títulos alternativos e tolera pequenos erros de digitação (1 edição por palavra com ≥ 4 letras).
+- **Prioridade para dublados (`is_dubbed_text`)**: versões marcadas como `Dublado`, `Dobrado`, `(Dublada)` ou `PT-BR` aparecem sempre no topo com selo `Dublado PT` e filtro opcional **Só dublados**.
+- **Busca paralela com cache (`scrapers.py`)**: consulta as fontes em paralelo via `ThreadPoolExecutor`, com cache em memória (`_CACHE_TTL_SECONDS = 600` — 10 minutos) e compartilhamento de leituras simultâneas.
+- **Filtros combináveis**: filtre por **Site** (Todos, DramaDunyam, DramaTab, Narto-Drama, Dailymotion), **Tema** (Renascimento, Segunda chance, CEO & Bilionário, Máfia, Sistema, etc.) e **Tipo** (Todos, Em alta / Populares, Lançamentos).
+- **Episódios relacionados**: exibe até 6 links diretos para episódios publicados pelas fontes (ex.: pesquisar `Amor rebelde episódio 3` prioriza o episódio solicitado).
+- **Desempenho e resiliência (`server.py`, `static/app.js`)**:
+  - Servidor HTTP multi-thread (`127.0.0.1:8765`) com compressão **gzip** e cache HTTP via **ETag**.
+  - Cancelamento automático de buscas anteriores no frontend para evitar sobrescrita por respostas atrasadas.
+  - Descarte automático de títulos claramente em espanhol.
+  - Entrada escalonada dos cartões via `IntersectionObserver` respeitando `prefers-reduced-motion`.
+
+---
+
+## 🗂️ Estrutura do Projeto
+
+```text
+buscador-doramas/
+├── server.py            # Servidor HTTP multi-thread (127.0.0.1:8765) e endpoints /api/*
+├── scrapers.py          # Coletores paralelos (DramaDunyam, DramaTab, Narto-Drama, Dailymotion) + cache
+├── search_service.py    # Normalização, ranking, detecção de dublagem, temas e deduplicação
+├── iniciar.bat          # Atalho Windows para iniciar o servidor local
+├── static/
+│   ├── index.html       # Estrutura semântica da interface
+│   ├── tokens.css       # Tokens de design (cores, tipografia, espaçamentos)
+│   ├── styles.css       # Estilos da interface desktop
+│   ├── app.js           # Lógica de busca, filtros, cancelamento e renderização
+│   ├── fonts/           # Fontes locais (Bricolage Grotesque e DM Sans)
+│   └── posters/         # Pôsteres de prévia da tela inicial
+├── tests/               # 63 testes unitários (test_search_service.py, test_scrapers.py, test_server.py)
+├── docs/
+│   └── screenshots/     # Capturas de tela usadas na documentação
+├── AUDITORIA.md         # Rubrica de qualidade e auditoria (nota > 8,00/10)
+├── CLAUDE.md            # Documentação técnica para agentes
+└── AGENTS.md            # Regras e contexto do projeto
+```
+
+---
+
+## 📅 Linha do Tempo do Projeto
+
+- **12/12/2026 — Fundação e MVP**:
+  - Criação da estrutura base em Python 3 padrão (`server.py`, `scrapers.py`, `search_service.py`) e `iniciar.bat`.
+  - Implementação dos coletores SSR para **DramaDunyam PT** e **DramaTab PT** e criação da suíte inicial em `tests/`.
+- **13/12/2026 (Tarde) — Auditoria e Qualidade**:
+  - Criação do `.gitignore` e da rubrica `AUDITORIA.md` (Design 2,0; Funcionalidade 3,0; Desempenho 2,0; Procura 3,0 — aprovação > 8,00/10).
+- **13/12/2026 (Noite) — Expansão Multi-Fonte e Polimento**:
+  - Integração do **Narto-Drama** (busca pública `/search` + JSON-LD + segunda página) e **Dailymotion** (API pública + complemento `"dublado"`).
+  - Adição de filtros temáticos unificados, sugestões de episódios relacionados, resolução sob demanda de capas do DramaDunyam, compressão gzip, cache ETag e cancelamento de requisições no frontend.
+  - Cobertura de **63 testes unitários** passando (`py -m unittest discover -s tests -v`).
+- **13/12/2026 (23:45) — Documentação Visual e Publicação**:
+  - Captura de screenshots reais da aplicação em execução e publicação no GitHub.
+
+---
+
+## 🚀 Como Executar
+
+1. Dê um duplo clique em `iniciar.bat` **ou** execute no terminal:
+   ```powershell
+   py server.py
+   ```
+2. Acesse `http://127.0.0.1:8765/` no navegador.
+3. Para verificar o status e a versão da instância, acesse `http://127.0.0.1:8765/api/meta`.
+
+---
+
+## 🧪 Testes
+
+```powershell
+py -m unittest discover -s tests -v
+```
+*(63 testes unitários cobrindo `search_service.py`, `scrapers.py` e `server.py`.)*

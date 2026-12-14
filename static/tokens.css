@@ -1,0 +1,107 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --page: #141017;
+  --surface: #201925;
+  --surface-hover: #34273a;
+  --field: #19131e;
+  --line: #493b4e;
+  --line-strong: #8b748d;
+  --text: #fff5ea;
+  --muted: #ddd0db;
+  --accent: #dcf68e;
+  --accent-hover: #eeffbd;
+  --accent-ink: #212b11;
+  --error: #ffd695;
+  --warning-surface: #35252b;
+
+  --indigo: #373575;
+  --focus: var(--accent);
+  --hero-text: #fff3e5;
+  --hero-muted: #efded5;
+  --badge: #241926;
+  --coral: #ffa78c;
+  --apricot: #ffd5a3;
+  --blue-light: #bfcaff;
+  --hero-dark: #1d1224;
+  --hero-wine: #471d31;
+  --hero-blue: #272950;
+  --halo-coral: #e878575f;
+  --halo-blue: #686ab779;
+  --halo-edge: #eeb6ac59;
+  --halftone: #ffd5a321;
+  --shadow: #0b0711bd;
+  --shine: #fff6e421;
+  --poster-dark: #222b4c;
+  --poster-light: #384580;
+  --poster-pale: #aab9ff;
+  --dunyam-base: #25193f;
+  --dunyam-light: #473168;
+  --dunyam-ink: #ffdc9c;
+  --dunyam-line: #a78661;
+  --tab-base: #0b3033;
+  --tab-light: #20545b;
+  --tab-ink: #aff7e0;
+  --tab-line: #6aab9e;
+  --narto-base: #361d3d;
+  --narto-light: #663652;
+  --narto-ink: #ffc0d8;
+  --narto-line: #b17e9e;
+  --dailymotion-base: #172c3d;
+  --dailymotion-light: #295676;
+  --dailymotion-ink: #c9eaff;
+  --dailymotion-line: #87adca;
+
+  --sans: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.5rem;
+  --text-xl: 2.5rem;
+  --text-hero-intro: clamp(2.35rem, 4.4vw, 4.15rem);
+  --text-hero: clamp(4.15rem, 8.5vw, 8rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --control: 44px;
+  --search-control: 56px;
+  --search-button: 7.25rem;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --pill: 999px;
+  --max-content: 1248px;
+  --filter-width: 37rem;
+  --mobile-gallery: 19rem;
+  --poster-ratio: 2 / 3;
+  --press: 130ms;
+  --reveal: 300ms;
+  --card-reveal: 380ms;
+  --stagger: 36ms;
+  --scan: 850ms;
+  --premiere: 440ms;
+  --ease: cubic-bezier(.23,1,.32,1);
+}

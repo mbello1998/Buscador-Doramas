@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: buscador-doramas
+    name: dorama
     runtime: python
     plan: free
     buildCommand: "true"

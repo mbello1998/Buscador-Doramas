@@ -92,8 +92,8 @@ buscador-doramas/
 ## Hospedagem gratuita no Render
 
 1. No painel do Render, selecione **New → Blueprint** e conecte o repositório do projeto.
-2. Confira se o serviço `buscador-doramas` está no plano **Free** e aplique o [Blueprint](render.yaml).
-3. Quando o serviço estiver disponível, abra o endereço `onrender.com` exibido no painel e faça uma busca para verificar as quatro fontes.
+2. Confira se o serviço `dorama` está no plano **Free** e aplique o [Blueprint](render.yaml).
+3. Confirme no painel se o Render atribuiu `dorama.onrender.com` e faça uma busca para verificar as quatro fontes.
 
 O Blueprint inicia o servidor com `python server.py`, escuta em `0.0.0.0` na porta fornecida pelo Render e verifica a disponibilidade em `/api/meta`. O plano Free pode levar cerca de um minuto para voltar depois de 15 minutos de inatividade. [Limites do plano Free](https://render.com/docs/free)
 

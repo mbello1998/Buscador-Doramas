@@ -22,7 +22,7 @@
 - Usar palavras inteiras nos filtros de gênero, salvo radicais deliberados. Diferenciar marca de dublagem, idioma do áudio e ausência de metadados. A busca filtra títulos identificáveis como espanhóis e preserva casos ambíguos.
 - Exibir Populares e Lançamentos com as listagens correspondentes do DramaDunyam. Sinalizar quando uma fonte não fornece o tipo selecionado.
 - Diferenciar lista vazia, falha total e resultado parcial. Tratar desconexões durante o envio como cancelamentos. Reservar HTTP 500 para falhas inesperadas na API local.
-- Mostrar a data da cópia quando a busca usar metadados salvos do DramaDunyam. Os cartões dessa cópia abrem a série na fonte e usam o monograma quando não há capa.
+- Mostrar a data da cópia quando a busca usar metadados salvos do DramaDunyam. Os cartões abrem a série na fonte e carregam a capa original registrada por `py exportar_dramadunyam.py --capas`; usar o monograma quando a imagem faltar ou falhar.
 
 ## Interface e capas
 

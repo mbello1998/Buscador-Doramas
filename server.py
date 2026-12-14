@@ -19,7 +19,7 @@ from scrapers import DRAMADUNYAM_COVER_PATH, SOURCE_LABELS, fetch_dramadunyam_co
 from search_service import GENRE_BY_ID, GENRE_OPTIONS, QUICK_GENRES, TYPE_BY_ID, TYPE_OPTIONS, build_narto_links
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-APP_VERSION = "2026.12.14.4"
+APP_VERSION = "2026.12.14.5"
 LOGGER = logging.getLogger(__name__)
 
 

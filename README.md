@@ -103,6 +103,8 @@ O Render usa o arquivo `data/dramadunyam.json` para as buscas do DramaDunyam. O 
 
 Para atualizar, execute `py exportar_dramadunyam.py` em um ambiente autorizado a consultar a fonte. Uma falha de leitura ou verificação preserva o arquivo anterior. Envie o JSON atualizado à branch conectada ao Render para publicar a nova cópia.
 
+Execute `py exportar_dramadunyam.py --capas --limite-capas 30` para completar as capas em lotes, priorizando os primeiros cartões de cada lista. O navegador carrega as imagens da fonte. Se a fonte limitar as consultas, a atualização para e preserva os endereços já validados. Quando uma capa está indisponível, o cartão exibe o monograma do DramaDunyam.
+
 ---
 
 ## 🧪 Testes
@@ -110,4 +112,4 @@ Para atualizar, execute `py exportar_dramadunyam.py` em um ambiente autorizado a
 ```powershell
 py -m unittest discover -s tests -v
 ```
-*(68 testes unitários cobrem a busca, os coletores, a cópia do DramaDunyam e o servidor.)*
+*(70 testes unitários cobrem a busca, os coletores, a cópia do DramaDunyam e o servidor.)*

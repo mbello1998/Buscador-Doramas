@@ -25,7 +25,7 @@ from scrapers import (
     parse_narto_html,
     search_all_sources,
 )
-from exportar_dramadunyam import export_snapshot
+from exportar_dramadunyam import export_snapshot, refresh_covers
 
 
 DRAMADUNYAM_FIXTURE = """
@@ -87,7 +87,8 @@ class TestScrapers(unittest.TestCase):
 
     def test_dramadunyam_uses_saved_catalog_without_loading_live_details(self):
         url = "https://dramadunyam.com/pt/serie/amor-rebelde"
-        item = {"title": "Amor Rebelde", "url": url, "is_dubbed": True, "genres": ["romance"]}
+        cover = "https://dramadunyam.com/covers/native-amor-rebelde.webp"
+        item = {"title": "Amor Rebelde", "url": url, "image": cover, "is_dubbed": True, "genres": ["romance"]}
         self.snapshot_path.write_text(json.dumps({
             "updated_at": "2026-12-14", "catalogs": {"popular": [item]},
         }), encoding="utf-8")
@@ -102,7 +103,7 @@ class TestScrapers(unittest.TestCase):
             )
         self.assertEqual(response["sources"]["dramadunyam"]["snapshot_date"], "2026-12-14")
         self.assertEqual(response["sources"]["dramadunyam"]["status"], "partial")
-        self.assertEqual([(r["url"], r["image"]) for r in response["results"]], [(url, "")])
+        self.assertEqual([(r["url"], r["image"]) for r in response["results"]], [(url, cover)])
         self.assertEqual(response["suggested_episodes"], [])
         fetch_html.assert_not_called()
 
@@ -120,13 +121,49 @@ class TestScrapers(unittest.TestCase):
             self.assertEqual(invalid["sources"]["dramadunyam"]["status"], "error")
             self.assertEqual(invalid["results"], [])
             item["url"] = "https://dramadunyam.com/pt/serie/amor-rebelde"
+            item["image"] = "https://other.test/covers/poster.webp"
             self.snapshot_path.write_text(json.dumps({
                 "updated_at": "2026-12-14", "catalogs": {"general": [item]},
             }), encoding="utf-8")
             valid = search_all_sources(source="dramadunyam")
             self.assertEqual(valid["total"], 1)
             self.assertEqual(valid["sources"]["dramadunyam"]["snapshot_date"], "2026-12-14")
+            self.assertEqual(valid["results"][0]["image"], "")
         fetch.assert_not_called()
+
+    @patch("exportar_dramadunyam.read_dramadunyam_cover")
+    def test_snapshot_cover_refresh_reads_each_title_once_and_keeps_catalog_date(self, read_cover):
+        item = {"title": "Amor Rebelde", "url": "https://dramadunyam.com/pt/serie/amor-rebelde"}
+        cover = "https://dramadunyam.com/covers/k/amor-rebelde-480.webp"
+        read_cover.return_value = cover
+        modes = ("general", "popular", "novo")
+        self.snapshot_path.write_text(json.dumps({
+            "updated_at": "2026-12-14", "catalogs": {mode: [item] for mode in modes},
+        }), encoding="utf-8")
+
+        self.assertEqual(refresh_covers(self.snapshot_path), (1, 1))
+        self.assertEqual(refresh_covers(self.snapshot_path), (1, 1))
+        data = json.loads(self.snapshot_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["updated_at"], "2026-12-14")
+        self.assertEqual([data["catalogs"][mode][0]["image"] for mode in modes], [cover] * 3)
+        read_cover.assert_called_once_with("amor-rebelde")
+
+    @patch("exportar_dramadunyam.read_dramadunyam_cover")
+    def test_snapshot_cover_refresh_stops_on_rate_limit_and_preserves_validated_covers(self, read_cover):
+        entries = [
+            {"title": slug, "url": f"https://dramadunyam.com/pt/serie/{slug}"}
+            for slug in ("amor", "rebelde", "alianca")
+        ]
+        cover = "https://dramadunyam.com/covers/k/amor-480.webp"
+        read_cover.side_effect = [cover, HTTPError(entries[1]["url"], 429, "Limite", {}, None)]
+        self.snapshot_path.write_text(json.dumps({
+            "updated_at": "2026-12-14", "catalogs": {mode: entries for mode in ("general", "popular", "novo")},
+        }), encoding="utf-8")
+        with self.assertRaises(HTTPError):
+            refresh_covers(self.snapshot_path)
+        self.assertEqual(read_cover.call_count, 2)
+        data = json.loads(self.snapshot_path.read_text(encoding="utf-8"))
+        self.assertEqual([entry.get("image") for entry in data["catalogs"]["general"]], [cover, None, None])
 
     @patch("exportar_dramadunyam.fetch_dramadunyam", side_effect=TimeoutError)
     def test_snapshot_export_preserves_previous_copy_if_source_fails(self, _fetch):

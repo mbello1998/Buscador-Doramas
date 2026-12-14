@@ -159,22 +159,34 @@ class _ArtworkParser(HTMLParser):
                 self.images[key] = url
 
 
-def fetch_dramadunyam_cover(slug: str) -> str:
+def read_dramadunyam_cover(slug: str) -> str:
     """Read the title's own artwork from its public detail page."""
     if not _SERIES_SLUG_RE.fullmatch(slug):
         return ""
     url = _DRAMADUNYAM_ORIGIN + _DRAMADUNYAM_SERIES_PATH + urllib.parse.quote(slug)
-    try:
-        page = fetch_html(url, timeout=4)
-    except (OSError, ValueError) as error:
-        LOGGER.debug("Capa do DramaDunyam indisponível (%s).", type(error).__name__)
-        return ""
     parser = _ArtworkParser(url, read_metadata=True)
-    parser.feed(page)
+    parser.feed(fetch_html(url, timeout=4))
     for key in ("og:image:secure_url", "og:image", "twitter:image"):
         if key in parser.images:
             return parser.images[key]
     return ""
+
+
+def fetch_dramadunyam_cover(slug: str) -> str:
+    try:
+        return read_dramadunyam_cover(slug)
+    except (OSError, ValueError) as error:
+        LOGGER.debug("Capa do DramaDunyam indisponível (%s).", type(error).__name__)
+        return ""
+
+
+def dramadunyam_snapshot_cover(value: object) -> str:
+    """Accept an original image published in the source's public covers directory."""
+    if not isinstance(value, str):
+        return ""
+    url = _artwork_url(value, _DRAMADUNYAM_ORIGIN)
+    pattern = r"https://dramadunyam\.com/covers/(?:[\w-]+/)*[\w-]+\.(?:webp|jpe?g|png)"
+    return url if re.fullmatch(pattern, url, re.I) else ""
 
 
 def _strip_tags(raw: str) -> str:
@@ -799,6 +811,7 @@ def read_dramadunyam_snapshot(
             items.append({
                 "title": title,
                 "url": url,
+                "image": dramadunyam_snapshot_cover(entry.get("image") or ""),
                 "source": "dramadunyam",
                 "is_dubbed": entry.get("is_dubbed") is True,
                 "episodes": str(entry.get("episodes") or ""),
